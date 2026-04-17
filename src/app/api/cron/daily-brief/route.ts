@@ -55,6 +55,8 @@ export async function POST() {
             bodyText: t.bodyText,
           });
         }
+        const effectiveCategory =
+          missedReply && category !== "low" ? "needs_reply" : category;
         const row = await prisma.emailItem.upsert({
           where: { userId_threadId: { userId: user.id, threadId: t.threadId } },
           create: {
@@ -70,18 +72,18 @@ export async function POST() {
             unread: t.unread,
             lastFromUser: t.lastFromUser,
             importanceScore: score,
-            category: missedReply && category !== "low" ? "needs_reply" : category,
+            category: effectiveCategory,
             summary,
           },
           update: {
             importanceScore: score,
-            category: missedReply && category !== "low" ? "needs_reply" : category,
+            category: effectiveCategory,
             summary: summary ?? undefined,
             unread: t.unread,
             lastFromUser: t.lastFromUser,
           },
         });
-        if (category === "needs_reply") topItemIds.push(row.id);
+        if (effectiveCategory === "needs_reply") topItemIds.push(row.id);
       }
 
       const forDate = new Date();

@@ -165,14 +165,11 @@ export async function sendReply(
   const raw = [
     `To: ${opts.to}`,
     `Subject: ${subject}`,
-    opts.inReplyTo ? `In-Reply-To: ${opts.inReplyTo}` : "",
-    opts.inReplyTo ? `References: ${opts.inReplyTo}` : "",
+    ...(opts.inReplyTo ? [`In-Reply-To: ${opts.inReplyTo}`, `References: ${opts.inReplyTo}`] : []),
     "Content-Type: text/plain; charset=UTF-8",
     "",
     opts.body,
-  ]
-    .filter(Boolean)
-    .join("\r\n");
+  ].join("\r\n");
   const encoded = Buffer.from(raw)
     .toString("base64")
     .replace(/\+/g, "-")
